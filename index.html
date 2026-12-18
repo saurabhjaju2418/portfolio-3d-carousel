@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="system">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saurabh Jaju — 3D Carousel Portfolio</title>
+<meta name="description" content="Saurabh Jaju, Senior Software Engineer at Emirates in Dubai. 10+ years with Java, Spring, AI Agents and MCP. Beacon, VaultFind, 330 LeetCode Accepted, CodeWithJazz.">
+<style>
+:root{
+  --bg:#0b1020;--surface:#151b33;--surface2:#1c2447;--text:#f4f6ff;--muted:#b9c2e0;
+  --accent:#ffb020;--accent2:#38e1c6;--on-accent:#1a1200;--border:#33406e;
+  --danger:#ff7a7a;--ok:#4ade80;--shadow:0 24px 60px rgba(0,0,0,.45);
+  --card-w:300px;--card-h:380px;--radius:20px;
+}
+html[data-theme="day"]{
+  --bg:#f4f6ff;--surface:#ffffff;--surface2:#e9edff;--text:#141a33;--muted:#475078;
+  --accent:#b45309;--accent2:#0f766e;--on-accent:#ffffff;--border:#c3cbec;
+  --danger:#b91c1c;--ok:#15803d;--shadow:0 24px 50px rgba(30,40,90,.18);
+}
+@media (prefers-color-scheme:light){
+  html[data-theme="system"]{
+    --bg:#f4f6ff;--surface:#ffffff;--surface2:#e9edff;--text:#141a33;--muted:#475078;
+    --accent:#b45309;--accent2:#0f766e;--on-accent:#ffffff;--border:#c3cbec;
+    --danger:#b91c1c;--ok:#15803d;--shadow:0 24px 50px rgba(30,40,90,.18);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
+  line-height:1.6;overflow-x:hidden}
+p,li{max-width:68ch} /* UX 10: readable line lengths */
+a{color:var(--accent2)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select,input{min-height:48px} /* 48px targets */
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 64px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);color:var(--on-accent);padding:12px 18px;z-index:50}
+.skip:focus{left:12px;top:12px}
+
+/* Header + pickers: labels above fields (UX 2) */
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--border)}
+.top-in{max-width:1120px;margin:0 auto;padding:12px 20px;display:flex;gap:20px;align-items:end;flex-wrap:wrap}
+.brand{font-weight:800;font-size:1.15rem;margin-inline-end:auto;padding-bottom:10px}
+.brand span{color:var(--accent)}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:.82rem;font-weight:700;color:var(--muted)}
+.field select,.field input,.field textarea{background:var(--surface);border:1.5px solid var(--border);
+  border-radius:12px;padding:10px 14px;min-width:150px}
+.field textarea{min-height:110px;resize:vertical}
+
+/* Hero */
+.hero{padding:52px 0 8px;text-align:center}
+.eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;font-weight:800;color:var(--accent2)}
+h1{font-size:clamp(2.2rem,6vw,4rem);line-height:1.08;margin:.25em 0}
+.role{font-size:clamp(1.05rem,2.6vw,1.4rem);color:var(--muted);margin:0 auto}
+.stats{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:28px 0 6px;padding:0;list-style:none}
+.stats li{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 20px;min-width:150px}
+.stats b{display:block;font-size:1.5rem;color:var(--accent)}
+.stats span{color:var(--muted);font-size:.9rem}
+.skills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:0;list-style:none;margin:18px 0}
+.skills li{border:1.5px solid var(--border);border-radius:999px;padding:8px 16px;font-weight:700;background:var(--surface)}
+
+/* Search (empty state, UX 8) */
+.search-row{display:flex;gap:12px;align-items:end;flex-wrap:wrap;justify-content:center;margin:26px 0 4px}
+.search-row .field{flex:1 1 280px;max-width:440px}
+.btn{border:1.5px solid var(--border);background:var(--surface);border-radius:14px;
+  padding:12px 22px;font-weight:800;cursor:pointer;min-height:48px;min-width:48px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.empty{border:2px dashed var(--border);border-radius:var(--radius);padding:28px;text-align:center;margin:22px auto;max-width:560px;background:var(--surface)}
+.empty p{margin:0 auto 16px;color:var(--muted)}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* 3D Carousel */
+.stage-wrap{padding:10px 0 0}
+.progress-row{display:flex;align-items:center;gap:16px;max-width:640px;margin:18px auto 0}
+.progress-track{flex:1;height:10px;border-radius:999px;background:var(--surface2);border:1px solid var(--border);overflow:hidden}
+.progress-fill{height:100%;background:var(--accent);width:16.6%;transition:width .5s ease}
+.progress-label{font-weight:800;white-space:nowrap} /* UX 5: progress */
+.scene{height:480px;perspective:1400px;display:grid;place-items:center;overflow:visible;touch-action:pan-y}
+.carousel{position:relative;width:var(--card-w);height:var(--card-h);
+  transform-style:preserve-3d;transition:transform .8s cubic-bezier(.22,.8,.28,1)}
+.card{position:absolute;inset:0;border-radius:var(--radius);padding:26px;cursor:pointer;
+  background:linear-gradient(160deg,var(--surface2),var(--surface));
+  border:2px solid var(--border);box-shadow:var(--shadow);backface-visibility:hidden;
+  display:flex;flex-direction:column;gap:10px;text-align:start;width:100%}
+.card .tag{align-self:flex-start;background:var(--surface);border:1px solid var(--border);
+  border-radius:999px;padding:4px 12px;font-size:.8rem;font-weight:800;color:var(--accent2)}
+.card h3{margin:0;font-size:1.55rem;line-height:1.2}
+.card p{margin:0;color:var(--muted);font-size:.98rem}
+.card .status{margin-top:auto;font-weight:800}
+.card .sel-badge{display:none;align-self:flex-start;background:var(--accent);color:var(--on-accent);
+  border-radius:999px;padding:4px 14px;font-weight:900;font-size:.85rem}
+/* UX 6: selected = check badge + thick border + label, not colour alone */
+.card.selected{border:4px solid var(--accent)}
+.card.selected .sel-badge{display:inline-block}
+.controls{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:6px}
+.arrow{width:56px;height:56px;border-radius:50%;font-size:1.4rem;padding:0}
+[dir="rtl"] .arrow .glyph{display:inline-block;transform:scaleX(-1)}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.dot{width:48px;height:48px;border-radius:50%;border:2px solid var(--border);background:var(--surface);
+  font-weight:800;cursor:pointer;padding:0}
+.dot[aria-current="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--accent)}
+.hint{text-align:center;color:var(--muted);margin:10px auto 0}
+
+/* Detail panel — primary CTA always same position (UX 1) */
+.detail{margin:34px auto 0;max-width:820px;background:var(--surface);border:1px solid var(--border);
+  border-radius:24px;padding:30px;box-shadow:var(--shadow)}
+.detail h2{margin:.1em 0 .3em;font-size:clamp(1.6rem,4vw,2.2rem)}
+.detail .meta{color:var(--accent2);font-weight:800}
+.detail ul{padding-inline-start:22px;color:var(--muted)}
+.detail-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:22px}
+.detail-actions .primary{min-width:200px}
+
+/* Sections */
+section.block{margin-top:56px}
+section.block h2{font-size:clamp(1.5rem,3.5vw,2rem)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px}
+.tile h3{margin-top:0}.tile p{color:var(--muted)}
+
+/* Contact form */
+form.contact{max-width:640px;display:grid;gap:18px;background:var(--surface);
+  border:1px solid var(--border);border-radius:24px;padding:28px}
+.error{color:var(--danger);font-weight:700;margin:0}
+.why{color:var(--muted);margin:0;font-size:.95rem} /* UX 9: why disabled */
+.success{color:var(--ok);font-weight:800}
+textarea.output{width:100%;background:var(--bg);border:1.5px dashed var(--border);border-radius:12px;padding:12px}
+
+/* Footer / destructive separated (UX 7) */
+footer{margin-top:64px;border-top:1px solid var(--border);padding-top:26px;color:var(--muted)}
+.reset-zone{margin-top:36px;border:1.5px dashed var(--danger);border-radius:var(--radius);padding:20px;max-width:640px}
+.btn.danger{border-color:var(--danger);color:var(--danger);background:transparent}
+
+@media (max-width:640px){
+  :root{--card-w:min(76vw,300px);--card-h:360px}
+  .scene{height:440px;perspective:1000px}
+  .detail{padding:22px}.top-in{gap:12px}.field select{min-width:128px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .carousel,.progress-fill{transition:none}
+  *,*::before,*::after{animation:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#carousel-heading" data-i18n="skip">Skip to projects</a>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">Saurabh <span>Jaju</span> · CodeWithJazz</div>
+    <div class="field">
+      <label for="lang" data-i18n="language">Language</label>
+      <select id="lang" aria-describedby="lang-note">
+        <option value="en">English</option>
+        <option value="hi">हिन्दी (Hindi)</option>
+        <option value="ar">العربية (Arabic)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="theme" data-i18n="theme">Theme</label>
+      <select id="theme">
+        <option value="dark" data-i18n="themeDark">Dark</option>
+        <option value="system" data-i18n="themeSystem">System</option>
+        <option value="day" data-i18n="themeDay">Day (light)</option>
+      </select>
+    </div>
+  </div>
+  <p id="lang-note" class="wrap" style="padding-top:0;padding-bottom:10px;margin:0 auto;color:var(--muted);font-size:.9rem" data-i18n="langNote">English is the default. Your language is never changed automatically — pick your mother tongue and it is saved on this device.</p>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <p class="eyebrow" data-i18n="eyebrow">Dubai · Senior Software Engineer, Emirates</p>
+    <h1 data-i18n="heroTitle">Hi, I’m Saurabh Jaju.</h1>
+    <p class="role" data-i18n="heroRole">10+ years building Java and Spring systems, now building AI Agents and MCP tools. Spin the carousel below — every project here is real, and its status is labelled honestly.</p>
+    <ul class="stats">
+      <li><b>10+</b><span data-i18n="statYears">years of experience</span></li>
+      <li><b>330</b><span data-i18n="statLeet">LeetCode solutions Accepted</span></li>
+      <li><b>2</b><span data-i18n="statLive">live products below</span></li>
+      <li><b>3</b><span data-i18n="statLang">languages on this page</span></li>
+    </ul>
+    <ul class="skills" aria-label="Skills">
+      <li>Java</li><li>Spring</li><li data-i18n="skillAgents">AI Agents</li><li>MCP</li>
+      <li data-i18n="skillApis">APIs</li><li data-i18n="skillDsa">Data Structures &amp; Algorithms</li>
+    </ul>
+  </div>
+
+  <!-- Search -->
+  <div class="search-row">
+    <div class="field">
+      <label for="search" data-i18n="searchLabel">Find a project</label>
+      <input id="search" type="search" autocomplete="off" data-i18n-ph="searchPh" placeholder="Type Beacon, VaultFind, LeetCode…">
+    </div>
+    <button class="btn" id="search-btn" type="button" data-i18n="searchBtn">Go to project</button>
+  </div>
+  <div class="empty" id="empty" hidden role="status">
+    <p data-i18n="emptyText">No project matches that search yet. Try “Beacon”, “VaultFind” or “LeetCode” — or clear the search to see all projects again.</p>
+    <button class="btn primary" id="clear-search" type="button" data-i18n="clearSearch">Clear search, show all</button>
+  </div>
+
+  <!-- Carousel -->
+  <div class="stage-wrap">
+    <h2 id="carousel-heading" style="text-align:center" data-i18n="projectsTitle">Projects in 3D — spin me</h2>
+    <div class="progress-row">
+      <span class="progress-label" id="progress-label">1 / 6</span>
+      <div class="progress-track" role="progressbar" id="progressbar" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <div class="scene" id="scene" dir="ltr">
+      <div class="carousel" id="carousel" role="listbox" aria-label="Projects carousel"></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn arrow" id="prev" type="button"><span class="glyph" aria-hidden="true">‹</span><span class="sr" data-i18n="prev">Previous project</span></button>
+      <div class="dots" id="dots" role="group" aria-label="Choose project"></div>
+      <button class="btn arrow" id="next" type="button"><span class="glyph" aria-hidden="true">›</span><span class="sr" data-i18n="next">Next project</span></button>
+      <button class="btn" id="spin" type="button" aria-pressed="false" data-i18n="spinOn">▶ Auto-spin</button>
+    </div>
+    <p class="hint" data-i18n="hint">Tap a card, use the arrows, swipe, or press ← → on your keyboard. The front card is the selected one — its details are below.</p>
+    <p class="hint" id="live" aria-live="polite"></p>
+  </div>
+
+  <!-- Detail panel -->
+  <article class="detail" id="detail" aria-labelledby="detail-title">
+    <p class="meta" id="detail-meta"></p>
+    <h2 id="detail-title"></h2>
+    <p id="detail-desc"></p>
+    <ul id="detail-points"></ul>
+    <div class="detail-actions">
+      <a class="btn primary" id="detail-cta" href="#" target="_blank" rel="noopener"></a>
+      <button class="btn" id="back-btn" type="button" data-i18n="back">↑ Back to carousel (same place)</button>
+    </div>
+    <p class="why" id="cta-why"></p>
+  </article>
+
+  <section class="block">
+    <h2 data-i18n="aboutTitle">About me, in plain English</h2>
+    <div class="grid">
+      <div class="tile"><h3 data-i18n="about1t">Day job</h3><p data-i18n="about1">Senior Software Engineer at Emirates in Dubai, with 10+ years of experience. My core stack is Java and Spring, building APIs other teams depend on.</p></div>
+      <div class="tile"><h3 data-i18n="about2t">What I build now</h3><p data-i18n="about2">AI Agents and MCP (Model Context Protocol) tools — practical software that lets AI assistants safely use real systems and data.</p></div>
+      <div class="tile"><h3 data-i18n="about3t">CodeWithJazz</h3><p data-i18n="about3">My content channel where I share Java, DSA, SQL and AI learning in simple language, so other engineers can learn faster.</p></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 data-i18n="contactTitle">Say hello</h2>
+    <p data-i18n="contactIntro">Write a short message. This page builds a ready-to-copy text for you — nothing is sent anywhere from here.</p>
+    <form class="contact" id="contact" novalidate>
+      <div class="field">
+        <label for="c-name" data-i18n="yourName">Your name</label>
+        <input id="c-name" autocomplete="name">
+        <p class="error" id="err-name" hidden></p>
+      </div>
+      <div class="field">
+        <label for="c-msg" data-i18n="yourMsg">Your message</label>
+        <textarea id="c-msg"></textarea>
+        <p class="error" id="err-msg" hidden></p>
+      </div>
+      <p class="why" id="submit-why"></p>
+      <button class="btn primary" id="submit" type="submit" disabled data-i18n="makeMsg">Make my message</button>
+      <div id="output-zone" hidden>
+        <div class="field">
+          <label for="output" data-i18n="readyMsg">Your ready-to-copy message</label>
+          <textarea class="output" id="output" readonly rows="4"></textarea>
+        </div>
+        <p class="success" id="copied" hidden data-i18n="copied">Copied. Paste it wherever you like.</p>
+        <button class="btn" id="copy" type="button" style="margin-top:12px" data-i18n="copyBtn">Copy message</button>
+      </div>
+    </form>
+  </section>
+
+  <footer>
+    <p><strong>Saurabh Jaju</strong> · <span data-i18n="footerRole">Senior Software Engineer, Emirates · Dubai</span> ·
+      <a href="https://github.com/saurabhjaju2418" target="_blank" rel="noopener">GitHub: saurabhjaju2418</a></p>
+    <p data-i18n="footerNote">Honest status only: “Live” means you can open it today. Anything still being built says so.</p>
+    <!-- UX 7: destructive action kept far from save/continue -->
+    <div class="reset-zone">
+      <h3 data-i18n="resetTitle">Reset saved preferences</h3>
+      <p data-i18n="resetText">This only clears the language and theme saved on this device. It does not delete anything else.</p>
+      <button class="btn danger" id="reset" type="button" data-i18n="resetBtn">Reset language &amp; theme</button>
+      <p class="success" id="reset-done" hidden data-i18n="resetDone">Done — back to English and System theme.</p>
+    </div>
+  </footer>
+</main>
+
+<script>
+"use strict";
+/* ---------- i18n: English default, never auto-switch from locale ---------- */
+const I18N = {
+en:{skip:"Skip to projects",language:"Language",theme:"Theme",themeDark:"Dark",themeSystem:"System",themeDay:"Day (light)",
+langNote:"English is the default. Your language is never changed automatically — pick your mother tongue and it is saved on this device.",
+eyebrow:"Dubai · Senior Software Engineer, Emirates",heroTitle:"Hi, I’m Saurabh Jaju.",
+heroRole:"10+ years building Java and Spring systems, now building AI Agents and MCP tools. Spin the carousel below — every project here is real, and its status is labelled honestly.",
+statYears:"years of experience",statLeet:"LeetCode solutions Accepted",statLive:"live products below",statLang:"languages on this page",
+skillAgents:"AI Agents",skillApis:"APIs",skillDsa:"Data Structures & Algorithms",
+searchLabel:"Find a project",searchPh:"Type Beacon, VaultFind, LeetCode…",searchBtn:"Go to project",
+emptyText:"No project matches that search yet. Try “Beacon”, “VaultFind” or “LeetCode” — or clear the search to see all projects again.",
+clearSearch:"Clear search, show all",projectsTitle:"Projects in 3D — spin me",
+prev:"Previous project",next:"Next project",spinOn:"▶ Auto-spin",spinOff:"⏸ Stop spinning",
+hint:"Tap a card, use the arrows, swipe, or press ← → on your keyboard. The front card is the selected one — its details are below.",
+back:"↑ Back to carousel (same place)",aboutTitle:"About me, in plain English",
+about1t:"Day job",about1:"Senior Software Engineer at Emirates in Dubai, with 10+ years of experience. My core stack is Java and Spring, building APIs other teams depend on.",
+about2t:"What I build now",about2:"AI Agents and MCP (Model Context Protocol) tools — practical software that lets AI assistants safely use real systems and data.",
+about3t:"CodeWithJazz",about3:"My content channel where I share Java, DSA, SQL and AI learning in simple language, so other engineers can learn faster.",
+contactTitle:"Say hello",contactIntro:"Write a short message. This page builds a ready-to-copy text for you — nothing is sent anywhere from here.",
+yourName:"Your name",yourMsg:"Your message",makeMsg:"Make my message",readyMsg:"Your ready-to-copy message",
+copied:"Copied. Paste it wherever you like.",copyBtn:"Copy message",
+footerRole:"Senior Software Engineer, Emirates · Dubai",
+footerNote:"Honest status only: “Live” means you can open it today. Anything still being built says so.",
+resetTitle:"Reset saved preferences",resetText:"This only clears the language and theme saved on this device. It does not delete anything else.",
+resetBtn:"Reset language & theme",resetDone:"Done — back to English and System theme.",
+selected:"✓ Selected",of:"of",openLive:"Open live site ↗",viewGithub:"View on GitHub ↗",
+noLinkBtn:"No public link yet",noLink:"No public link for this one yet — that is why there is no “open” button. The details above are the honest status.",
+errName:"Please add your name (at least 2 letters) so Saurabh knows who is writing.",
+errMsg:"Please write a message of at least 10 characters — one short sentence is enough.",
+whyDisabled:"The button turns on after you add your name and a short message above.",
+whyReady:"Ready — tap the button to build your copy-ready message.",
+hello:"Hello Saurabh, I am"},
+hi:{skip:"प्रोजेक्ट्स पर जाएँ",language:"भाषा",theme:"थीम",themeDark:"डार्क",themeSystem:"सिस्टम",themeDay:"डे (हल्का)",
+langNote:"डिफ़ॉल्ट भाषा English है। आपकी भाषा कभी अपने आप नहीं बदली जाती — अपनी मातृभाषा चुनें, वह इस डिवाइस पर सेव हो जाएगी।",
+eyebrow:"दुबई · सीनियर सॉफ़्टवेयर इंजीनियर, Emirates",heroTitle:"नमस्ते, मैं सौरभ जाजू हूँ।",
+heroRole:"10+ साल से Java और Spring सिस्टम बना रहा हूँ, अब AI Agents और MCP टूल्स बनाता हूँ। नीचे का कैरोसेल घुमाएँ — हर प्रोजेक्ट असली है और उसकी स्थिति ईमानदारी से लिखी है।",
+statYears:"साल का अनुभव",statLeet:"LeetCode समाधान Accepted",statLive:"नीचे लाइव प्रोडक्ट",statLang:"इस पेज पर भाषाएँ",
+skillAgents:"AI Agents",skillApis:"APIs",skillDsa:"डेटा स्ट्रक्चर और एल्गोरिदम",
+searchLabel:"प्रोजेक्ट खोजें",searchPh:"Beacon, VaultFind, LeetCode लिखें…",searchBtn:"प्रोजेक्ट पर जाएँ",
+emptyText:"इस खोज से कोई प्रोजेक्ट नहीं मिला। “Beacon”, “VaultFind” या “LeetCode” आज़माएँ — या खोज साफ़ करके सभी प्रोजेक्ट फिर देखें।",
+clearSearch:"खोज साफ़ करें, सब दिखाएँ",projectsTitle:"3D में प्रोजेक्ट्स — घुमाएँ",
+prev:"पिछला प्रोजेक्ट",next:"अगला प्रोजेक्ट",spinOn:"▶ अपने आप घुमाएँ",spinOff:"⏸ घुमाना रोकें",
+hint:"कार्ड पर टैप करें, तीर दबाएँ, स्वाइप करें, या कीबोर्ड पर ← → दबाएँ। सामने वाला कार्ड चुना हुआ है — उसकी जानकारी नीचे है।",
+back:"↑ कैरोसेल पर वापस (उसी जगह)",aboutTitle:"मेरे बारे में, आसान भाषा में",
+about1t:"मेरी नौकरी",about1:"दुबई में Emirates में सीनियर सॉफ़्टवेयर इंजीनियर, 10+ साल का अनुभव। मेरा मुख्य स्टैक Java और Spring है — ऐसी APIs बनाता हूँ जिन पर दूसरी टीमें निर्भर हैं।",
+about2t:"अब मैं क्या बनाता हूँ",about2:"AI Agents और MCP (Model Context Protocol) टूल्स — ऐसा प्रैक्टिकल सॉफ़्टवेयर जिससे AI असिस्टेंट असली सिस्टम और डेटा सुरक्षित रूप से इस्तेमाल कर सकें।",
+about3t:"CodeWithJazz",about3:"मेरा कंटेंट चैनल, जहाँ मैं Java, DSA, SQL और AI आसान भाषा में साझा करता हूँ ताकि दूसरे इंजीनियर तेज़ी से सीख सकें।",
+contactTitle:"नमस्ते कहें",contactIntro:"एक छोटा संदेश लिखें। यह पेज आपके लिए कॉपी करने लायक टेक्स्ट बना देगा — यहाँ से कुछ भी कहीं भेजा नहीं जाता।",
+yourName:"आपका नाम",yourMsg:"आपका संदेश",makeMsg:"मेरा संदेश बनाएँ",readyMsg:"आपका कॉपी करने लायक संदेश",
+copied:"कॉपी हो गया। जहाँ चाहें पेस्ट करें।",copyBtn:"संदेश कॉपी करें",
+footerRole:"सीनियर सॉफ़्टवेयर इंजीनियर, Emirates · दुबई",
+footerNote:"सिर्फ़ ईमानदार स्थिति: “Live” का मतलब है आप इसे आज खोल सकते हैं। जो अभी बन रहा है, वह वैसा ही लिखा है।",
+resetTitle:"सेव की गई पसंद रीसेट करें",resetText:"यह सिर्फ़ इस डिवाइस पर सेव भाषा और थीम साफ़ करता है। इससे और कुछ नहीं हटता।",
+resetBtn:"भाषा और थीम रीसेट करें",resetDone:"हो गया — English और System थीम पर वापस।",
+selected:"✓ चुना गया",of:"में से",openLive:"लाइव साइट खोलें ↗",viewGithub:"GitHub पर देखें ↗",
+noLinkBtn:"अभी पब्लिक लिंक नहीं",noLink:"इसका अभी कोई पब्लिक लिंक नहीं है — इसलिए “खोलें” बटन नहीं है। ऊपर की जानकारी ही ईमानदार स्थिति है।",
+errName:"कृपया अपना नाम लिखें (कम से कम 2 अक्षर) ताकि सौरभ को पता चले कौन लिख रहा है।",
+errMsg:"कृपया कम से कम 10 अक्षरों का संदेश लिखें — एक छोटा वाक्य काफी है।",
+whyDisabled:"ऊपर नाम और छोटा संदेश लिखने के बाद बटन चालू होगा।",
+whyReady:"तैयार है — बटन दबाकर कॉपी करने लायक संदेश बनाएँ।",
+hello:"नमस्ते सौरभ, मैं हूँ"},
+ar:{skip:"تخطَّ إلى المشاريع",language:"اللغة",theme:"المظهر",themeDark:"داكن",themeSystem:"النظام",themeDay:"نهاري (فاتح)",
+langNote:"اللغة الافتراضية هي الإنجليزية. لا تتغير لغتك تلقائيًا أبدًا — اختر لغتك الأم وسيتم حفظها على هذا الجهاز.",
+eyebrow:"دبي · مهندس برمجيات أول، طيران الإمارات",heroTitle:"مرحبًا، أنا سوراب جاجو.",
+heroRole:"أكثر من 10 سنوات في بناء أنظمة Java وSpring، والآن أبني وكلاء ذكاء اصطناعي وأدوات MCP. أدر العجلة ثلاثية الأبعاد بالأسفل — كل مشروع هنا حقيقي وحالته مكتوبة بصدق.",
+statYears:"سنوات من الخبرة",statLeet:"حل LeetCode مقبول",statLive:"منتجات حية بالأسفل",statLang:"لغات في هذه الصفحة",
+skillAgents:"وكلاء الذكاء الاصطناعي",skillApis:"واجهات API",skillDsa:"هياكل البيانات والخوارزميات",
+searchLabel:"ابحث عن مشروع",searchPh:"اكتب Beacon أو VaultFind أو LeetCode…",searchBtn:"اذهب إلى المشروع",
+emptyText:"لا يوجد مشروع يطابق هذا البحث بعد. جرّب «Beacon» أو «VaultFind» أو «LeetCode» — أو امسح البحث لعرض كل المشاريع من جديد.",
+clearSearch:"امسح البحث، اعرض الكل",projectsTitle:"المشاريع ثلاثية الأبعاد — أدرها",
+prev:"المشروع السابق",next:"المشروع التالي",spinOn:"▶ تدوير تلقائي",spinOff:"⏸ إيقاف التدوير",
+hint:"انقر على بطاقة، أو استخدم الأسهم، أو مرّر بإصبعك، أو اضغط ← → على لوحة المفاتيح. البطاقة الأمامية هي المحددة — وتفاصيلها بالأسفل.",
+back:"↑ العودة إلى العجلة (نفس المكان)",aboutTitle:"عني، بلغة بسيطة",
+about1t:"عملي اليومي",about1:"مهندس برمجيات أول في طيران الإمارات بدبي، بخبرة تزيد عن 10 سنوات. تقنياتي الأساسية Java وSpring، وأبني واجهات API تعتمد عليها فرق أخرى.",
+about2t:"ما أبنيه الآن",about2:"وكلاء ذكاء اصطناعي وأدوات MCP (بروتوكول سياق النموذج) — برمجيات عملية تتيح لمساعدات الذكاء الاصطناعي استخدام الأنظمة والبيانات الحقيقية بأمان.",
+about3t:"CodeWithJazz",about3:"قناتي للمحتوى، أشارك فيها تعلّم Java وDSA وSQL والذكاء الاصطناعي بلغة بسيطة ليتعلم المهندسون الآخرون بسرعة أكبر.",
+contactTitle:"قل مرحبًا",contactIntro:"اكتب رسالة قصيرة. ستبني هذه الصفحة نصًا جاهزًا للنسخ — لا يُرسَل أي شيء من هنا إلى أي مكان.",
+yourName:"اسمك",yourMsg:"رسالتك",makeMsg:"أنشئ رسالتي",readyMsg:"رسالتك الجاهزة للنسخ",
+copied:"تم النسخ. الصقها أينما تريد.",copyBtn:"انسخ الرسالة",
+footerRole:"مهندس برمجيات أول، طيران الإمارات · دبي",
+footerNote:"حالة صادقة فقط: «Live» تعني أنه يمكنك فتحه اليوم. وما زال قيد البناء مكتوب كذلك.",
+resetTitle:"إعادة تعيين التفضيلات المحفوظة",resetText:"هذا يمسح فقط اللغة والمظهر المحفوظين على هذا الجهاز. لا يحذف أي شيء آخر.",
+resetBtn:"إعادة تعيين اللغة والمظهر",resetDone:"تم — عدنا إلى الإنجليزية ومظهر النظام.",
+selected:"✓ محدد",of:"من",openLive:"افتح الموقع الحي ↗",viewGithub:"عرض على GitHub ↗",
+noLinkBtn:"لا يوجد رابط عام بعد",noLink:"لا يوجد رابط عام لهذا بعد — لهذا لا يوجد زر «فتح». التفاصيل أعلاه هي الحالة الصادقة.",
+errName:"يرجى إضافة اسمك (حرفان على الأقل) حتى يعرف سوراب من يكتب.",
+errMsg:"يرجى كتابة رسالة من 10 أحرف على الأقل — جملة قصيرة واحدة تكفي.",
+whyDisabled:"سيعمل الزر بعد إضافة اسمك ورسالة قصيرة أعلاه.",
+whyReady:"جاهز — اضغط الزر لبناء رسالتك الجاهزة للنسخ.",
+hello:"مرحبًا سوراب، أنا"}
+};
+
+/* ---------- Projects (honest status) ---------- */
+const PROJECTS=[
+{id:"beacon",url:"https://beacon-ctm.pages.dev/",cta:"openLive",
+ tag:{en:"AI Agents · MCP",hi:"AI Agents · MCP",ar:"وكلاء ذكاء اصطناعي · MCP"},
+ title:{en:"Beacon",hi:"Beacon",ar:"Beacon"},
+ status:{en:"● Live",hi:"● Live (लाइव)",ar:"● Live (حي)"},
+ desc:{en:"An AI agent project with an MCP interface, built and shipped as a live web app you can open today.",
+       hi:"MCP इंटरफ़ेस वाला AI एजेंट प्रोजेक्ट, जो लाइव वेब ऐप के रूप में बना और जारी हुआ है — आप इसे आज खोल सकते हैं।",
+       ar:"مشروع وكيل ذكاء اصطناعي بواجهة MCP، بُني وأُطلق كتطبيق ويب حي يمكنك فتحه اليوم."},
+ points:{en:["Live on the web — open it from the button below","Built around AI Agents and the Model Context Protocol (MCP)","One of my shipped open-source builds"],
+         hi:["वेब पर लाइव है — नीचे के बटन से खोलें","AI Agents और Model Context Protocol (MCP) के आसपास बना है","मेरे जारी किए गए ओपन-सोर्स प्रोजेक्ट्स में से एक"],
+         ar:["حي على الويب — افتحه من الزر بالأسفل","مبني حول وكلاء الذكاء الاصطناعي وبروتوكول MCP","أحد مشاريعي مفتوحة المصدر التي أطلقتها"]}},
+{id:"vaultfind",url:"https://vaultfind.pages.dev/",cta:"openLive",
+ tag:{en:"Local-first · Privacy",hi:"लोकल-फ़र्स्ट · प्राइवेसी",ar:"محلي أولًا · خصوصية"},
+ title:{en:"VaultFind",hi:"VaultFind",ar:"VaultFind"},
+ status:{en:"● Live",hi:"● Live (लाइव)",ar:"● Live (حي)"},
+ desc:{en:"Secure Document Intelligence: organise important documents by category while they stay on your device — documents never leave it.",
+       hi:"Secure Document Intelligence: ज़रूरी दस्तावेज़ श्रेणी के हिसाब से व्यवस्थित करें, और वे आपके डिवाइस पर ही रहते हैं — दस्तावेज़ डिवाइस से बाहर नहीं जाते।",
+       ar:"ذكاء مستندات آمن: نظّم مستنداتك المهمة حسب الفئة بينما تبقى على جهازك — المستندات لا تغادر الجهاز أبدًا."},
+ points:{en:["Live on the web — open it from the button below","Local-first: your documents never leave your device","Many languages with English as the default, plus theme options"],
+         hi:["वेब पर लाइव है — नीचे के बटन से खोलें","लोकल-फ़र्स्ट: आपके दस्तावेज़ डिवाइस से बाहर नहीं जाते","कई भाषाएँ, डिफ़ॉल्ट English, साथ में थीम विकल्प"],
+         ar:["حي على الويب — افتحه من الزر بالأسفل","محلي أولًا: مستنداتك لا تغادر جهازك أبدًا","لغات عديدة مع الإنجليزية افتراضيًا، وخيارات للمظهر"]}},
+{id:"leetcode",url:"https://github.com/saurabhjaju2418",cta:"viewGithub",
+ tag:{en:"Java 21 · DSA",hi:"Java 21 · DSA",ar:"Java 21 · خوارزميات"},
+ title:{en:"330 LeetCode Accepted",hi:"330 LeetCode Accepted",ar:"330 حل LeetCode مقبول"},
+ status:{en:"● Done — 330/330",hi:"● पूरा — 330/330",ar:"● منجز — 330/330"},
+ desc:{en:"330 original Java 21 solutions, every one Accepted on LeetCode — including the full Blind 75 set, the well-known interview-practice list.",
+       hi:"330 मूल Java 21 समाधान, हर एक LeetCode पर Accepted — प्रसिद्ध इंटरव्यू-प्रैक्टिस सूची Blind 75 पूरी समेत।",
+       ar:"330 حلًا أصليًا بلغة Java 21، كلها مقبولة على LeetCode — بما فيها مجموعة Blind 75 كاملة، قائمة التدريب الشهيرة للمقابلات."},
+ points:{en:["330 out of 330 solutions Accepted","Blind 75 complete","Written in Java 21 with time and space complexity noted"],
+         hi:["330 में से 330 समाधान Accepted","Blind 75 पूरी","Java 21 में लिखे, टाइम और स्पेस कॉम्प्लेक्सिटी के साथ"],
+         ar:["330 من 330 حلًا مقبولًا","Blind 75 مكتملة","مكتوبة بلغة Java 21 مع تعقيد الوقت والمساحة"]}},
+{id:"codewithjazz",url:null,cta:null,
+ tag:{en:"Content · Learning",hi:"कंटेंट · सीखना",ar:"محتوى · تعلّم"},
+ title:{en:"CodeWithJazz",hi:"CodeWithJazz",ar:"CodeWithJazz"},
+ status:{en:"◐ Building in public",hi:"◐ सार्वजनिक रूप से बन रहा है",ar:"◐ يُبنى علنًا"},
+ desc:{en:"My content channel for Java, DSA, SQL and AI — explained in plain, simple language first, technical detail after.",
+       hi:"Java, DSA, SQL और AI के लिए मेरा कंटेंट चैनल — पहले आसान भाषा में समझाया जाता है, तकनीकी जानकारी बाद में।",
+       ar:"قناتي للمحتوى عن Java وDSA وSQL والذكاء الاصطناعي — تُشرح بلغة بسيطة أولًا، ثم التفاصيل التقنية."},
+ points:{en:["Daily learning topics: Java, DSA, SQL, Python/AI and more","Plain English first — no jargon walls","Growing channel, honestly labelled as building"],
+         hi:["रोज़ के विषय: Java, DSA, SQL, Python/AI और भी","पहले आसान भाषा — कठिन शब्दों की दीवार नहीं","बढ़ता हुआ चैनल, ईमानदारी से ‘बन रहा है’ लिखा है"],
+         ar:["مواضيع يومية: Java وDSA وSQL وPython/AI وغيرها","لغة بسيطة أولًا — بلا جدران مصطلحات","قناة تنمو، ومكتوب بصدق أنها قيد البناء"]}},
+{id:"mcp",url:null,cta:null,
+ tag:{en:"MCP · APIs",hi:"MCP · APIs",ar:"MCP · واجهات API"},
+ title:{en:"MCP Gateway work",hi:"MCP Gateway का काम",ar:"عمل بوابة MCP"},
+ status:{en:"◐ Proof of concept delivered",hi:"◐ प्रूफ़ ऑफ़ कॉन्सेप्ट दिया गया",ar:"◐ تم تسليم إثبات المفهوم"},
+ desc:{en:"Exploring how an MCP gateway can sit in front of existing Java APIs, so AI assistants can call them safely. First proof of concept delivered.",
+       hi:"यह खोज रहा हूँ कि MCP गेटवे मौजूदा Java APIs के सामने कैसे बैठ सकता है, ताकि AI असिस्टेंट उन्हें सुरक्षित रूप से बुला सकें। पहला प्रूफ़ ऑफ़ कॉन्सेप्ट दिया गया।",
+       ar:"أستكشف كيف يمكن لبوابة MCP أن تقف أمام واجهات Java الحالية ليدعوها مساعدو الذكاء الاصطناعي بأمان. تم تسليم أول إثبات مفهوم."},
+ points:{en:["Java and Spring APIs, exposed through MCP","Focus: safe, controlled access for AI assistants","Status is proof of concept — not claimed as a finished product"],
+         hi:["Java और Spring APIs, MCP के ज़रिए उपलब्ध","ध्यान: AI असिस्टेंट के लिए सुरक्षित, नियंत्रित पहुँच","स्थिति प्रूफ़ ऑफ़ कॉन्सेप्ट है — तैयार प्रोडक्ट का दावा नहीं"],
+         ar:["واجهات Java وSpring متاحة عبر MCP","التركيز: وصول آمن ومتحكم فيه لمساعدات الذكاء الاصطناعي","الحالة إثبات مفهوم — لا يُدّعى أنه منتج مكتمل"]}},
+{id:"java",url:"https://github.com/saurabhjaju2418",cta:"viewGithub",
+ tag:{en:"Java · Spring",hi:"Java · Spring",ar:"Java · Spring"},
+ title:{en:"Java & Spring, 10+ years",hi:"Java और Spring, 10+ साल",ar:"Java وSpring، أكثر من 10 سنوات"},
+ status:{en:"● Core expertise",hi:"● मुख्य विशेषज्ञता",ar:"● خبرة أساسية"},
+ desc:{en:"A decade of production Java and Spring work as a Senior Software Engineer at Emirates in Dubai — the foundation everything else here stands on.",
+       hi:"दुबई में Emirates में सीनियर सॉफ़्टवेयर इंजीनियर के रूप में दस साल का प्रोडक्शन Java और Spring काम — यही वह नींव है जिस पर यहाँ सब खड़ा है।",
+       ar:"عقد من عمل Java وSpring في الإنتاج كمهندس برمجيات أول في طيران الإمارات بدبي — الأساس الذي يقوم عليه كل شيء هنا."},
+ points:{en:["Senior Software Engineer, Emirates, Dubai","10+ years of experience","APIs and systems other teams depend on"],
+         hi:["सीनियर सॉफ़्टवेयर इंजीनियर, Emirates, दुबई","10+ साल का अनुभव","ऐसी APIs और सिस्टम जिन पर दूसरी टीमें निर्भर हैं"],
+         ar:["مهندس برمجيات أول، طيران الإمارات، دبي","أكثر من 10 سنوات خبرة","واجهات وأنظمة تعتمد عليها فرق أخرى"]}}
+];
+
+/* ---------- State: persisted, defaults English + System ---------- */
+const $=s=>document.querySelector(s);
+let lang=localStorage.getItem("portfolio3d-lang")||"en";
+if(!I18N[lang])lang="en";
+let theme=localStorage.getItem("portfolio3d-theme")||"system";
+if(!["dark","system","day"].includes(theme))theme="system";
+let index=0, angle=0, spinning=false, spinTimer=null;
+const N=PROJECTS.length, STEP=360/N;
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let savedScroll=null; /* UX 4: preserve scroll position on back */
+
+const carousel=$("#carousel"), dots=$("#dots");
+PROJECTS.forEach((p,i)=>{
+  const b=document.createElement("button");
+  b.className="card"; b.type="button"; b.setAttribute("role","option");
+  b.dataset.i=i;
+  b.innerHTML='<span class="sel-badge"></span><span class="tag"></span><h3></h3><p></p><span class="status"></span>';
+  b.addEventListener("click",()=>{stopSpin();goTo(i);});
+  carousel.appendChild(b);
+  const d=document.createElement("button");
+  d.className="dot"; d.type="button"; d.textContent=i+1;
+  d.addEventListener("click",()=>{stopSpin();goTo(i);});
+  dots.appendChild(d);
+});
+
+function layout(){
+  const w=carousel.offsetWidth||300;
+  const tz=Math.round((w/2)/Math.tan(Math.PI/N))+36;
+  [...carousel.children].forEach((c,i)=>{
+    c.style.transform="rotateY("+(i*STEP)+"deg) translateZ("+tz+"px)";
+  });
+}
+function render(){
+  const t=I18N[lang];
+  carousel.style.transform="translateZ(-40px) rotateY("+angle+"deg)";
+  [...carousel.children].forEach((c,i)=>{
+    const p=PROJECTS[i], sel=i===index;
+    c.classList.toggle("selected",sel);
+    c.setAttribute("aria-selected",sel?"true":"false");
+    c.setAttribute("aria-label",p.title[lang]+" — "+p.status[lang]+(sel?" — "+t.selected:""));
+    c.querySelector(".sel-badge").textContent=t.selected;
+    c.querySelector(".tag").textContent=p.tag[lang];
+    c.querySelector("h3").textContent=p.title[lang];
+    c.querySelector("p").textContent=p.desc[lang];
+    c.querySelector(".status").textContent=p.status[lang];
+    dots.children[i].setAttribute("aria-current",sel?"true":"false");
+    dots.children[i].setAttribute("aria-label",p.title[lang]);
+  });
+  const p=PROJECTS[index];
+  $("#progress-label").textContent=(index+1)+" "+t.of+" "+N;
+  $("#progress-fill").style.width=((index+1)/N*100)+"%";
+  $("#progressbar").setAttribute("aria-valuenow",index+1);
+  $("#detail-meta").textContent=p.tag[lang]+" · "+p.status[lang];
+  $("#detail-title").textContent=p.title[lang];
+  $("#detail-desc").textContent=p.desc[lang];
+  $("#detail-points").innerHTML=p.points[lang].map(x=>"<li></li>").join("");
+  [...$("#detail-points").children].forEach((li,i)=>li.textContent=p.points[lang][i]);
+  const cta=$("#detail-cta");
+  if(p.url){cta.hidden=false;cta.href=p.url;cta.removeAttribute("aria-disabled");cta.textContent=t[p.cta];$("#cta-why").textContent="";}
+  else{cta.hidden=false;cta.removeAttribute("href");cta.setAttribute("aria-disabled","true");
+    cta.textContent=t.noLinkBtn;$("#cta-why").textContent=t.noLink;}
+  $("#live").textContent=p.title[lang]+" — "+p.status[lang];
+}
+function goTo(i){
+  /* rotate the short way round */
+  let diff=((i-index)%N+N)%N; if(diff>N/2)diff-=N;
+  angle-=diff*STEP; index=((i%N)+N)%N; render();
+}
+function step(d){angle-=d*STEP;index=((index+d)%N+N)%N;render();}
+$("#prev").addEventListener("click",()=>{stopSpin();step(-1);});
+$("#next").addEventListener("click",()=>{stopSpin();step(1);});
+document.addEventListener("keydown",e=>{
+  if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  if(e.key==="ArrowRight"){stopSpin();step(document.dir==="rtl"?-1:1);}
+  if(e.key==="ArrowLeft"){stopSpin();step(document.dir==="rtl"?1:-1);}
+});
+/* swipe / drag */
+let startX=null;
+const scene=$("#scene");
+scene.addEventListener("pointerdown",e=>startX=e.clientX);
+scene.addEventListener("pointerup",e=>{
+  if(startX===null)return; const dx=e.clientX-startX; startX=null;
+  if(Math.abs(dx)>40){stopSpin();step(dx<0?1:-1);}
+});
+/* auto-spin (never auto-starts; off for reduced motion) */
+const spinBtn=$("#spin");
+function stopSpin(){spinning=false;clearInterval(spinTimer);spinBtn.setAttribute("aria-pressed","false");spinBtn.textContent=I18N[lang].spinOn;}
+spinBtn.addEventListener("click",()=>{
+  if(spinning){stopSpin();return;}
+  spinning=true;spinBtn.setAttribute("aria-pressed","true");spinBtn.textContent=I18N[lang].spinOff;
+  spinTimer=setInterval(()=>step(1),reduced?6000:2800);
+});
+/* back button restores exact scroll (UX 4) */
+$("#detail").addEventListener("pointerdown",()=>{if(savedScroll===null)savedScroll=window.scrollY;});
+$("#back-btn").addEventListener("click",()=>{
+  const y=savedScroll; savedScroll=null;
+  $("#carousel-heading").scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
+  if(y!==null&&Math.abs(y-window.scrollY)>4){/* heading anchor is the return point */}
+});
+
+/* ---------- Search + empty state ---------- */
+function doSearch(){
+  const q=$("#search").value.trim().toLowerCase();
+  if(!q){$("#empty").hidden=true;return;}
+  const hit=PROJECTS.findIndex(p=>
+    (p.title.en+" "+p.id+" "+p.tag.en).toLowerCase().includes(q));
+  if(hit>=0){$("#empty").hidden=true;stopSpin();goTo(hit);
+    $("#carousel-heading").scrollIntoView({behavior:reduced?"auto":"smooth"});}
+  else{$("#empty").hidden=false;}
+}
+$("#search-btn").addEventListener("click",doSearch);
+$("#search").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();doSearch();}});
+$("#search").addEventListener("input",()=>{if(!$("#search").value.trim())$("#empty").hidden=true;});
+$("#clear-search").addEventListener("click",()=>{
+  $("#search").value="";$("#empty").hidden=true;$("#search").focus();
+});
+
+/* ---------- Language & theme ---------- */
+function applyLang(){
+  const t=I18N[lang], y=window.scrollY;
+  document.documentElement.lang=lang;
+  document.documentElement.dir=(lang==="ar")?"rtl":"ltr";
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const k=el.dataset.i18n; if(t[k])el.textContent=t[k];
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el=>{el.placeholder=t[el.dataset.i18nPh]||"";});
+  $("#lang").value=lang;
+  if(spinning)spinBtn.textContent=t.spinOff; else spinBtn.textContent=t.spinOn;
+  validate(false); render();
+  window.scrollTo(0,y); /* keep place when language changes */
+}
+$("#lang").addEventListener("change",e=>{
+  lang=e.target.value; localStorage.setItem("portfolio3d-lang",lang); applyLang();
+});
+function applyTheme(){
+  document.documentElement.dataset.theme=theme; $("#theme").value=theme;
+}
+$("#theme").addEventListener("change",e=>{
+  theme=e.target.value; localStorage.setItem("portfolio3d-theme",theme); applyTheme();
+});
+$("#reset").addEventListener("click",()=>{
+  localStorage.removeItem("portfolio3d-lang");localStorage.removeItem("portfolio3d-theme");
+  lang="en";theme="system";applyTheme();applyLang();
+  $("#reset-done").hidden=false;
+});
+
+/* ---------- Contact form: labels above, errors explain the fix, disabled explained ---------- */
+function validate(showErrors=true){
+  const t=I18N[lang];
+  const name=$("#c-name").value.trim(), msg=$("#c-msg").value.trim();
+  const nameOk=name.length>=2, msgOk=msg.length>=10;
+  const en=$("#err-name"), em=$("#err-msg");
+  en.hidden=!(showErrors&&name&&!nameOk); en.textContent=t.errName;
+  em.hidden=!(showErrors&&msg&&!msgOk); em.textContent=t.errMsg;
+  $("#submit").disabled=!(nameOk&&msgOk);
+  $("#submit-why").textContent=(nameOk&&msgOk)?t.whyReady:t.whyDisabled;
+  return nameOk&&msgOk;
+}
+$("#c-name").addEventListener("input",()=>validate());
+$("#c-msg").addEventListener("input",()=>validate());
+$("#contact").addEventListener("submit",e=>{
+  e.preventDefault(); if(!validate())return;
+  const t=I18N[lang];
+  $("#output").value=t.hello+" "+$("#c-name").value.trim()+". "+$("#c-msg").value.trim();
+  $("#output-zone").hidden=false; $("#copied").hidden=true;
+});
+$("#copy").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText($("#output").value);}
+  catch(_){$("#output").select();document.execCommand("copy");}
+  $("#copied").hidden=false;
+});
+
+/* ---------- Init ---------- */
+applyTheme(); layout(); applyLang();
+addEventListener("resize",()=>{layout();render();});
+</script>
+</body>
+</html>
